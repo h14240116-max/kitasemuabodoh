@@ -3,44 +3,60 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <title>WebAR Buku - Kita Semua Bodoh </title>
+    <title>WebAR Buku - Kita Semua Bodoh</title>
+
     <!-- Library A-Frame & AR.js -->
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
     <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+
+    <!-- Dukungan decoder Draco jika 01.glb dikompresi dengan Draco -->
+    <script>
+      if (window.AFRAME && AFRAME.systems && AFRAME.systems['gltf-model']) {
+        AFRAME.systems['gltf-model'].config.dracoDecoderPath =
+          'https://www.gstatic.com/draco/versioned/decoders/1.5.6/';
+      }
+    </script>
   </head>
 
   <body style="margin: 0; overflow: hidden;">
     <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
-      
-      <!-- Preload Model 3D (01.glb) -->
-      <a-assets>
-        <a-asset-item id="aset3d" src="assets/01.glb"></a-asset-item>
+      <!-- Preload Model 3D (ubah ke "assets/01.glb" jika 01.glb ada di dalam folder assets) -->
+      <a-assets timeout="15000">
+        <a-asset-item id="aset3d" src="./01.glb"></a-asset-item>
       </a-assets>
 
       <!-- Marker Bawaan: HIRO -->
       <a-marker preset="hiro" id="marker-utama">
-        
         <!-- 1. Objek 3D di Tengah -->
-        <a-entity 
-          gltf-model="#aset3d" 
-          position="0 0.2 0" 
-          scale="0.5 0.5 0.5" 
+        <a-entity
+          id="model-3d"
+          gltf-model="#aset3d"
+          position="0 0.2 0"
+          scale="0.5 0.5 0.5"
           rotation="0 0 0">
         </a-entity>
 
         <!-- 2. Wadah untuk 23 Halaman Buku -->
         <a-entity id="wadah-visual"></a-entity>
-
       </a-marker>
 
       <a-entity camera></a-entity>
     </a-scene>
 
-    <!-- Skrip Otomatis Memanggil COVER, 00, 01, 02, dst. -->
     <script>
       const wadah = document.getElementById('wadah-visual');
-      
-      // DAFTAR NAMA FILE GAMBAR 
+      const model3d = document.getElementById('model-3d');
+
+      if (model3d) {
+        model3d.addEventListener('model-loaded', () => {
+          console.log('Model 01.glb berhasil dimuat.');
+        });
+        model3d.addEventListener('model-error', (e) => {
+          console.error('Gagal memuat model 01.glb:', e.detail);
+        });
+      }
+
+      // DAFTAR NAMA FILE GAMBAR DI DALAM FOLDER assets/
       const daftarGambar = [
         'COVER', '00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10',
         '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'BACK COVER'
@@ -55,12 +71,9 @@
         const posZ = Math.sin(sudut) * radiusLingkaran;
 
         const halaman = document.createElement('a-image');
-        // Memanggil assets/COVER.png, assets/00.png, dst.
         halaman.setAttribute('src', `assets/${namaFile}.png`);
         halaman.setAttribute('position', `${posX} 0.4 ${posZ}`);
         halaman.setAttribute('rotation', '-90 0 0');
-        
-        // Rasio portrait buku
         halaman.setAttribute('width', '0.5');
         halaman.setAttribute('height', '0.7');
 
